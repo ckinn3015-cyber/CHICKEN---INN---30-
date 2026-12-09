@@ -1,0 +1,39 @@
+name: Build Chicken Inn APK
+
+on:
+workflow_dispatch:
+push:
+branches:
+- main
+
+jobs:
+build:
+runs-on: ubuntu-latest
+
+steps:
+  - name: Checkout
+    uses: actions/checkout@v4
+
+  - name: Setup Java
+    uses: actions/setup-java@v4
+    with:
+      distribution: temurin
+      java-version: '17'
+
+  - name: Extract Android Project
+    run: |
+      mkdir app-src
+      unzip -q "$(find . -maxdepth 1 -iname '*.zip' | head -n 1)" -d app-src
+
+  - name: Build APK
+    run: |
+      GRADLE_FILE=$(find app-src -name gradlew -type f | head -n 1)
+      chmod +x "$GRADLE_FILE"
+      cd "$(dirname "$GRADLE_FILE")"
+      ./gradlew assembleDebug
+
+  - name: Upload APK
+    uses: actions/upload-artifact@v4
+    with:
+      name: Chicken-Inn-APK
+      path: app-src/**/*.apk
